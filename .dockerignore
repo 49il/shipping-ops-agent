@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+logs/
+data/shipping.db
+eval/results/
+tests/
+_arsip/

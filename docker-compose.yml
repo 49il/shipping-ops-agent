@@ -1,0 +1,54 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDERS: ${LLM_PROVIDERS:-mock}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      REFERENCE_DATE: ${REFERENCE_DATE:-2026-12-01}
+      OPERATOR_KEY: ${OPERATOR_KEY:?Isi OPERATOR_KEY di file .env atau environment}
+      USE_LLM_JUDGE: ${USE_LLM_JUDGE:-0}
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+      DB_PATH: /srv/state/shipping.db
+      LOG_PATH: /srv/state/events.jsonl
+    volumes:
+      - state:/srv/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000
+      OPERATOR_KEY: ${OPERATOR_KEY}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Opsional: otomasi tiket eskalasi (email/Telegram). Jalankan dengan: docker compose --profile n8n up
+  # Lalu buat workflow dengan node Webhook di http://localhost:5678 dan isi N8N_WEBHOOK_URL
+  # (dari dalam compose: http://n8n:5678/webhook/<path>).
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    profiles: ["n8n"]
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+volumes:
+  state:
+  n8n_data:

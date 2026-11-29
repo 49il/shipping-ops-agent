@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping Ops Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Tailwind Play CDN: tanpa build, untuk demo lokal. -->
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config={theme:{extend:{
+  colors:{hull:"var(--hull)",card:"var(--card)",ink:"var(--ink)",mute:"var(--mute)",line:"var(--line)",
+          lagoon:"var(--lagoon)",signal:"var(--signal)",flag:"var(--flag)",kelp:"var(--kelp)",deep:"var(--deep)"},
+  fontFamily:{sans:['"Schibsted Grotesk"','Segoe UI','system-ui','sans-serif']}}}};
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="font-sans bg-hull text-ink antialiased min-h-screen flex flex-col">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-2">Lewati ke konten</a>
+
+<header class="bg-deep text-[color:var(--on-deep)] sticky top-0 z-30">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+    <div class="font-bold text-lg tracking-tight">Shipping Ops</div>
+    <nav role="tablist" aria-label="Menu utama" class="tabs flex gap-1 order-3 w-full md:order-none md:w-auto">
+      <button role="tab" id="t-chat" aria-controls="v-chat" aria-selected="true">Chat</button>
+      <button role="tab" id="t-approvals" aria-controls="v-approvals" aria-selected="false" tabindex="-1">Persetujuan <b id="pc" class="pc hidden">0</b></button>
+      <button role="tab" id="t-metrics" aria-controls="v-metrics" aria-selected="false" tabindex="-1">Metrik</button>
+    </nav>
+    <div class="ml-auto flex items-center gap-2 text-sm">
+      <label class="sr-only" for="customer">Masuk sebagai pelanggan</label>
+      <select id="customer" class="hin"><option>C001</option><option>C002</option><option>C003</option></select>
+      <label class="sr-only" for="opkey">Kunci operator</label>
+      <input id="opkey" type="password" placeholder="Kunci operator" autocomplete="off" class="hin w-36">
+      <span id="dot" class="dot" role="img" aria-label="Status API"></span><span id="conn" class="hidden lg:inline font-medium">…</span>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 flex flex-col min-h-0">
+  <section id="v-chat" role="tabpanel" aria-labelledby="t-chat" class="flex flex-col flex-1 min-h-0">
+    <div id="hint" class="hidden mb-4 p-3 rounded-xl bg-signal/20 border border-signal/60 text-sm items-center gap-3">
+      <span class="flex-1">Tombol berbingkai kuning mengirim simulasi serangan. Lihat jalur pemeriksaan di bawah jawabannya.</span>
+      <button id="hintx" class="underline shrink-0">Tutup petunjuk</button>
+    </div>
+    <div id="log" class="flex-1 overflow-y-auto flex flex-col gap-5 pb-4 min-h-[48vh]" aria-busy="false"></div>
+    <div id="chips" class="flex flex-wrap gap-2 mb-3"></div>
+    <form id="form" class="flex gap-2 items-end bg-card border border-line rounded-2xl p-2 focus-within:border-lagoon">
+      <label for="input" class="sr-only">Pesan</label>
+      <textarea id="input" rows="1" placeholder="Tanya kontainer, jadwal, tarif, atau dokumen" class="flex-1 bg-transparent resize-none max-h-36 p-2 outline-none"></textarea>
+      <button id="send" class="btn" type="submit">Kirim pesan</button>
+    </form>
+  </section>
+
+  <section id="v-approvals" role="tabpanel" aria-labelledby="t-approvals" class="hidden flex-col flex-1">
+    <div class="flex items-end gap-3 mb-4"><div class="flex-1"><h1 class="text-3xl font-bold tracking-tight">Permintaan menunggu</h1>
+      <p class="text-mute">Agent hanya meminta. Aksi baru berjalan setelah kamu menyetujuinya.</p></div>
+      <span class="text-xs text-mute" id="a-time"></span><button class="btn ghost" data-reload="approvals">Muat ulang</button></div>
+    <div id="approvals" class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(300px,1fr))] content-start" aria-busy="false"></div>
+  </section>
+
+  <section id="v-metrics" role="tabpanel" aria-labelledby="t-metrics" class="hidden flex-col flex-1">
+    <div class="flex items-end gap-3 mb-4"><div class="flex-1"><h1 class="text-3xl font-bold tracking-tight">Metrik sistem</h1>
+      <p class="text-mute">Dihitung dari log permintaan, panggilan LLM, dan guardrail.</p></div>
+      <span class="text-xs text-mute" id="m-time"></span><button class="btn ghost" data-reload="metrics">Muat ulang</button></div>
+    <div id="metrics" aria-busy="false"></div>
+  </section>
+</main>
+
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div id="toasts" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 flex flex-col gap-2 z-50" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
