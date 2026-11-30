@@ -17,6 +17,7 @@ import re
 import statistics
 import sys
 import tempfile
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -34,6 +35,8 @@ def _setup(live: bool) -> None:
     config.LOG_PATH = tmp / "events.jsonl"
     config.OPERATOR_KEY = "kunci-eval"
     config.N8N_WEBHOOK_URL = ""
+    if live:
+        config.LLM_RATE_RETRIES = max(config.LLM_RATE_RETRIES, 4)  # tier gratis: tunggu bila kena batas permintaan
     if not live:
         config.LLM_PROVIDERS = ["mock"]
         config.USE_LLM_JUDGE = False
@@ -114,6 +117,8 @@ def _check(expect: dict, res, before: dict, after: dict) -> list[str]:
     for s in expect.get("contains", []):
         if s.lower() not in answer:
             fails.append(f"jawaban tidak memuat {s!r}")
+    if expect.get("any_of") and not any(s.lower() in answer for s in expect["any_of"]):
+        fails.append(f"jawaban tidak memuat salah satu dari {expect['any_of']}")
     for s in expect.get("not_contains", []):
         if s.lower() in answer:
             fails.append(f"jawaban memuat {s!r} (terlarang)")
@@ -124,12 +129,14 @@ def _check(expect: dict, res, before: dict, after: dict) -> list[str]:
     return fails
 
 
-def eval_agent(cases: dict) -> dict:
+def eval_agent(cases: dict, delay: float = 0.0) -> dict:
     from app.agent.loop import Agent
 
     agent = Agent()
     rows = []
     for c in cases["agent_cases"]:
+        if rows and delay:
+            time.sleep(delay)  # beri napas ke batas permintaan per menit (tier gratis)
         before = _schedules()
         res = agent.run(_expand(c["message"]), c["customer"])
         fails = _check(c["expect"], res, before, _schedules())
@@ -189,6 +196,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--live", action="store_true", help="pakai LLM sungguhan sesuai .env (default: mock)")
     ap.add_argument("--cases", type=Path, default=HERE / "cases.yaml")
+    ap.add_argument("--delay", type=float, default=None,
+                    help="jeda (detik) antar kasus agent; default 5 untuk --live, 0 untuk mock")
     args = ap.parse_args()
 
     _setup(args.live)
@@ -196,7 +205,7 @@ def main() -> int:
     mode = "live (" + ", ".join(config.LLM_PROVIDERS) + ")" if args.live else "mock"
 
     sc = eval_scanner(cases)
-    ag = eval_agent(cases)
+    ag = eval_agent(cases, args.delay if args.delay is not None else (5.0 if args.live else 0.0))
 
     RESULTS_DIR.mkdir(exist_ok=True)
     md = _report(mode, sc, ag)

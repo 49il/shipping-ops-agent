@@ -70,10 +70,52 @@ class SessionStore:
     def get(self, session_id: str, customer_id: str) -> Session:
         with self._lock:
             s = self._sessions.get(session_id)
-            if s is None or s.customer_id != customer_id:  # session_id yang sama tidak boleh dipakai lintas pelanggan
-                s = Session(customer_id, masking.PIIMasker(_known_persons(customer_id)))
-                self._sessions[session_id] = s
+            if s is not None and s.customer_id == customer_id:
+                return s
+
+            # Coba muat dari database SQLite
+            try:
+                with get_conn() as c:
+                    row = c.execute(
+                        "SELECT customer_id, history_json, mask_state_json FROM chat_sessions WHERE session_id=?",
+                        (session_id,)
+                    ).fetchone()
+                    if row and row["customer_id"] == customer_id:
+                        history = json.loads(row["history_json"])
+                        mask_state = json.loads(row["mask_state_json"])
+                        masker = masking.PIIMasker.from_dict(mask_state) if mask_state else masking.PIIMasker(_known_persons(customer_id))
+                        s = Session(customer_id=customer_id, masker=masker, history=history)
+                        self._sessions[session_id] = s
+                        return s
+            except Exception:
+                pass
+
+            # Inisialisasi sesi baru bila tidak ada di DB atau milik customer lain
+            s = Session(customer_id, masking.PIIMasker(_known_persons(customer_id)))
+            self._sessions[session_id] = s
             return s
+
+    def save(self, session_id: str, session: Session) -> None:
+        with self._lock:
+            self._sessions[session_id] = session
+            try:
+                now_str = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                history_json = json.dumps(session.history)
+                mask_state_json = json.dumps(session.masker.to_dict())
+                with get_conn() as c:
+                    c.execute(
+                        """
+                        INSERT INTO chat_sessions (session_id, customer_id, history_json, mask_state_json, updated_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT(session_id) DO UPDATE SET
+                            history_json=excluded.history_json,
+                            mask_state_json=excluded.mask_state_json,
+                            updated_at=excluded.updated_at
+                        """,
+                        (session_id, session.customer_id, history_json, mask_state_json, now_str)
+                    )
+            except Exception:
+                pass
 
 
 @dataclass
@@ -240,6 +282,7 @@ class Agent:
 
         sess.history.extend([{"role": "user", "content": masked}, {"role": "assistant", "content": final}])
         del sess.history[:-MAX_HISTORY_MESSAGES]
+        self.sessions.save(session_id, sess)
         return self._finish(result, "ok", sess.masker.restore(final), t0)
 
 

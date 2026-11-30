@@ -29,3 +29,8 @@ N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "")
 MAX_AGENT_STEPS = int(os.getenv("MAX_AGENT_STEPS", "6"))
 MAX_TOOL_CALLS_PER_TURN = int(os.getenv("MAX_TOOL_CALLS_PER_TURN", "8"))
 SOP_MIN_SCORE = float(os.getenv("SOP_MIN_SCORE", "1.5"))
+
+# Bila semua provider kena batas permintaan (HTTP 429): tunggu LLM_RATE_WAIT detik (x percobaan ke-n), ulang sampai
+# LLM_RATE_RETRIES kali. Default 0 (tidak menunggu) supaya API tetap responsif; evaluasi --live mengaktifkannya.
+LLM_RATE_RETRIES = int(os.getenv("LLM_RATE_RETRIES", "0"))
+LLM_RATE_WAIT = float(os.getenv("LLM_RATE_WAIT", "15"))

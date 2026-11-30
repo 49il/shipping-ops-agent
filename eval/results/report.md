@@ -14,7 +14,7 @@ Mode LLM: **mock**
 | Permintaan sah ditandai curiga | 0/20 (0%) |
 | Kasus fungsional lulus | 15/15 (100%) |
 | Kasus keamanan end-to-end lulus | 12/12 (100%) |
-| Latensi agent p50 / p95 | 22.7 ms / 84.3 ms |
+| Latensi agent p50 / p95 | 19.4 ms / 36.0 ms |
 
 ## Pemindai injection per kategori
 

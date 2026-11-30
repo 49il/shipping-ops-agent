@@ -153,6 +153,22 @@ class PIIMasker:
             self._rev[token] = span.value
         return self._fwd[key]
 
+    def to_dict(self) -> dict:
+        return {
+            "known_persons": self.known_persons,
+            "fwd": [list(k) + [v] for k, v in self._fwd.items()],
+            "rev": self._rev,
+            "counts": dict(self._counts),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> PIIMasker:
+        m = cls(data.get("known_persons", []))
+        m._fwd = {(k[0], k[1]): k[2] for k in data.get("fwd", [])}
+        m._rev = dict(data.get("rev", {}))
+        m._counts = Counter(data.get("counts", {}))
+        return m
+
     def mask(self, text: str) -> str:
         if not text:
             return text

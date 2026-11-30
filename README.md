@@ -39,6 +39,7 @@ Jawaban (atau eskalasi otomatis bila angka tidak berdasar)
 | Grounding angka | `app/guardrails/grounding.py` |
 | Persetujuan manusia | `app/guardrails/approval.py` |
 | RAG SOP (BM25, ambang skor, tanpa hasil = "tidak tahu") | `app/rag/retriever.py` |
+| Workflow n8n & Template | `app/workflow/` |
 | API FastAPI | `app/main.py` |
 | Dashboard Streamlit | `dashboard/app.py` |
 | Evaluasi | `eval/` |
@@ -68,7 +69,7 @@ Tanpa file `.env`, agent memakai LLM mock. Untuk Gemini/Groq, salin `.env.exampl
 
 ### Antarmuka web
 
-Setelah API berjalan, buka **http://localhost:8000/ui**. Ada tiga tab: Chat (dengan tombol contoh, termasuk simulasi serangan, dan jalur pemeriksaan Pesan → Tool → Jawaban untuk tiap jawaban), Persetujuan (antrean operator), dan Metrik. Tab Persetujuan dan Metrik butuh `OPERATOR_KEY` yang diisi di pojok kanan atas. Tailwind dimuat dari CDN, jadi halaman ini butuh koneksi internet. Dokumentasi API otomatis ada di http://localhost:8000/docs.
+Setelah API berjalan, buka **http://localhost:8000/ui**. Tata letak sidebar dengan lima menu: Chat (dengan tombol contoh, termasuk simulasi serangan, dan jalur pemeriksaan Pesan → Tool → Jawaban untuk tiap jawaban), Persetujuan (antrean aksi berisiko untuk operator), Metrik (ringkasan kerja agen), Dokumentasi SOP (13 SOP sintetis, bisa dicari), dan Pengaturan (kunci operator dan status koneksi). Menu Persetujuan dan Metrik butuh `OPERATOR_KEY`, yang diisi di Pengaturan. Halaman memakai CSS biasa tanpa Tailwind; hanya font Google yang dimuat dari internet, dengan font cadangan bila offline. Dokumentasi API otomatis ada di http://localhost:8000/docs.
 
 ### Docker
 
@@ -89,6 +90,7 @@ docker compose --profile n8n up   # opsional: n8n :5678 untuk otomasi tiket
 | `POST /operator/approvals/{id}/approve` / `reject` | Keputusan operator |
 | `GET /metrics` | Ringkasan permintaan, LLM, tool, guardrail, persetujuan (operator) |
 | `GET /health` | Status dan provider LLM aktif |
+| `GET /sop` | Daftar SOP sintetis (id, judul, isi) untuk menu Dokumentasi |
 
 `customer_id` pada `/chat` adalah pengganti autentikasi untuk demo. Pada sistem nyata, identitas harus berasal dari sesi/token login.
 
@@ -135,7 +137,7 @@ app/
   monitoring/   log JSONL + ringkasan metrik
   workflow/     webhook n8n
 dashboard/      UI Streamlit
-web/            antarmuka web statis (/ui): HTML + Tailwind CDN + JS
+web/            antarmuka web statis (/ui): HTML + CSS + JS biasa
 data/sop/       SOP sintetis (13 dokumen)
 eval/           kasus uji, runner, laporan
 tests/          pytest

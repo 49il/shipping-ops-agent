@@ -35,6 +35,12 @@ CREATE TABLE IF NOT EXISTS pending_actions (
     id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, customer_id TEXT NOT NULL,
     tool TEXT NOT NULL, args_json TEXT NOT NULL, alasan TEXT NOT NULL, status TEXT NOT NULL,
     dibuat_pada TEXT NOT NULL, diputuskan_oleh TEXT, diputuskan_pada TEXT, hasil_json TEXT);
+CREATE TABLE IF NOT EXISTS chat_sessions (
+    session_id TEXT PRIMARY KEY,
+    customer_id TEXT NOT NULL,
+    history_json TEXT NOT NULL DEFAULT '[]',
+    mask_state_json TEXT NOT NULL DEFAULT '{}',
+    updated_at TEXT NOT NULL);
 """
 
 

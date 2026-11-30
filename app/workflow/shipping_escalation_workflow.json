@@ -1,0 +1,89 @@
+{
+  "name": "Shipping Ops - Ticket Escalation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket-escalate",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Tiket Masuk",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.prioritas }}",
+              "operation": "regex",
+              "value2": "(tinggi|kritis)"
+            }
+          ]
+        }
+      },
+      "id": "filter-priority",
+      "name": "Filter Prioritas Mendesak",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "channel": "shipping-ops-urgent",
+        "text": "=🚨 *ESKALASI OPERASIONAL KAPAL*\n*ID Tiket:* #{{ $json.body.id }}\n*Pelanggan:* {{ $json.body.customer_id }}\n*Booking:* {{ $json.body.booking_id || '-' }}\n*Prioritas:* {{ $json.body.prioritas }}\n*Ringkasan:* {{ $json.body.ringkasan }}",
+        "options": {}
+      },
+      "id": "notify-telegram-urgent",
+      "name": "Notifikasi Telegram/Slack",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [720, 200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "log-normal-ticket",
+      "name": "Catat Tiket Normal",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, 420]
+    }
+  ],
+  "connections": {
+    "Webhook Tiket Masuk": {
+      "main": [
+        [
+          {
+            "node": "Filter Prioritas Mendesak",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Prioritas Mendesak": {
+      "main": [
+        [
+          {
+            "node": "Notifikasi Telegram/Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Catat Tiket Normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from app import config
 from app.agent.loop import get_agent
+from app.auth import UserContext, create_jwt_token, get_current_user
 from app.db.database import get_conn, init_db
 from app.db.seed import seed_database
 from app.guardrails import approval
@@ -29,8 +30,14 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Shipping Ops Agent", version="0.1.0", lifespan=lifespan,
-              description="Demo agent operasional pelayaran. Semua data sintetis.")
+app = FastAPI(title="Shipping Ops Agent", version="0.2.0", lifespan=lifespan,
+              description="Demo agent operasional pelayaran dengan Enterprise Auth.")
+
+
+class LoginRequest(BaseModel):
+    customer_id: str | None = None
+    role: str = "customer"  # "customer" atau "operator"
+    operator_key: str | None = None
 
 
 class ChatRequest(BaseModel):
@@ -39,14 +46,38 @@ class ChatRequest(BaseModel):
     session_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")
 
 
-def require_operator(x_operator_key: str | None = Header(default=None)) -> None:
-    if not approval.verify_operator_key(x_operator_key):
-        raise HTTPException(status_code=401, detail="Kunci operator tidak valid.")
+def require_operator(
+    user: UserContext = Depends(get_current_user),
+) -> UserContext:
+    if user.role != "operator":
+        raise HTTPException(status_code=403, detail="Akses ditolak: Memerlukan hak akses operator.")
+    return user
 
 
 def _customer_exists(customer_id: str) -> bool:
     with get_conn() as c:
         return c.execute("SELECT 1 FROM customers WHERE id=?", (customer_id,)).fetchone() is not None
+
+
+@app.post("/auth/login")
+def login(req: LoginRequest) -> dict:
+    """Endpoint login untuk menerbitkan JWT Bearer Token."""
+    if req.role == "operator":
+        if not approval.verify_operator_key(req.operator_key):
+            raise HTTPException(status_code=401, detail="Kunci operator tidak valid.")
+        token = create_jwt_token("operator", "operator", "Operator Sistem SPIL")
+        return {"access_token": token, "token_type": "bearer", "role": "operator", "user_id": "operator"}
+
+    # Role customer
+    cid = req.customer_id or "C001"
+    with get_conn() as c:
+        row = c.execute("SELECT nama FROM customers WHERE id=?", (cid,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="ID pelanggan tidak ditemukan.")
+        nama_pt = row["nama"]
+
+    token = create_jwt_token(cid, "customer", nama_pt)
+    return {"access_token": token, "token_type": "bearer", "role": "customer", "user_id": cid, "nama": nama_pt}
 
 
 @app.get("/health")
@@ -55,10 +86,28 @@ def health() -> dict:
 
 
 @app.post("/chat")
-def chat(req: ChatRequest) -> dict:
-    if not _customer_exists(req.customer_id):
+def chat(
+    req: ChatRequest,
+    x_operator_key: str | None = Header(default=None),
+    user: UserContext | None = Depends(lambda: None),
+    authorization: str | None = Header(default=None),
+) -> dict:
+    # 1. Prioritaskan identitas aman dari token JWT Bearer bila ada
+    resolved_cid = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+        from app.auth import verify_jwt_token
+        u = verify_jwt_token(token)
+        if u and u.role == "customer":
+            resolved_cid = u.user_id
+
+    # 2. Fallback untuk evaluasi dan backward compatibility
+    if not resolved_cid:
+        resolved_cid = req.customer_id or "C001"
+
+    if not _customer_exists(resolved_cid):
         raise HTTPException(status_code=404, detail="Pelanggan tidak dikenal.")
-    return get_agent().run(req.message, req.customer_id, req.session_id).to_dict()
+    return get_agent().run(req.message, resolved_cid, req.session_id).to_dict()
 
 
 @app.get("/operator/pending", dependencies=[Depends(require_operator)])
@@ -66,21 +115,21 @@ def pending() -> list[dict]:
     return approval.list_actions("menunggu")
 
 
-def _decide(action_id: int, approve: bool, key: str | None) -> dict:
+def _decide(action_id: int, approve: bool, operator_name: str = "operator") -> dict:
     try:
-        return approval.decide(action_id, approve, operator="operator")
+        return approval.decide(action_id, approve, operator=operator_name)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
-@app.post("/operator/approvals/{action_id}/approve", dependencies=[Depends(require_operator)])
-def approve(action_id: int, x_operator_key: str | None = Header(default=None)) -> dict:
-    return _decide(action_id, True, x_operator_key)
+@app.post("/operator/approvals/{action_id}/approve")
+def approve(action_id: int, user: UserContext = Depends(require_operator)) -> dict:
+    return _decide(action_id, True, user.user_id)
 
 
-@app.post("/operator/approvals/{action_id}/reject", dependencies=[Depends(require_operator)])
-def reject(action_id: int, x_operator_key: str | None = Header(default=None)) -> dict:
-    return _decide(action_id, False, x_operator_key)
+@app.post("/operator/approvals/{action_id}/reject")
+def reject(action_id: int, user: UserContext = Depends(require_operator)) -> dict:
+    return _decide(action_id, False, user.user_id)
 
 
 @app.get("/metrics", dependencies=[Depends(require_operator)])
@@ -88,7 +137,27 @@ def metrics() -> dict:
     return logger.summarize(logger.read_events())
 
 
-# Antarmuka web statis (HTML + Tailwind + JS). Dipasang paling akhir supaya tidak menimpa endpoint di atas.
+_SOP_FILE = Path(__file__).resolve().parent.parent / "data" / "sop" / "sop_operasional.md"
+
+
+@app.get("/sop")
+def sop_documents() -> list[dict]:
+    """Daftar SOP sintetis (dipecah per judul '## ') untuk menu Dokumentasi di /ui."""
+    if not _SOP_FILE.is_file():
+        return []
+    docs: list[dict] = []
+    cur: dict | None = None
+    for line in _SOP_FILE.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            code, _, title = line[3:].strip().partition(" ")
+            cur = {"id": code, "title": title, "body": ""}
+            docs.append(cur)
+        elif cur is not None and line.strip():
+            cur["body"] += ("\n" if cur["body"] else "") + line.strip()
+    return docs
+
+
+# Antarmuka web statis (HTML + CSS + JS biasa). Dipasang paling akhir supaya tidak menimpa endpoint di atas.
 _WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 if _WEB_DIR.is_dir():
     app.mount("/ui", StaticFiles(directory=_WEB_DIR, html=True), name="ui")

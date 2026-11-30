@@ -7,69 +7,97 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- Tailwind Play CDN: tanpa build, untuk demo lokal. -->
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>
-tailwind.config={theme:{extend:{
-  colors:{hull:"var(--hull)",card:"var(--card)",ink:"var(--ink)",mute:"var(--mute)",line:"var(--line)",
-          lagoon:"var(--lagoon)",signal:"var(--signal)",flag:"var(--flag)",kelp:"var(--kelp)",deep:"var(--deep)"},
-  fontFamily:{sans:['"Schibsted Grotesk"','Segoe UI','system-ui','sans-serif']}}}};
-</script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="font-sans bg-hull text-ink antialiased min-h-screen flex flex-col">
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-2">Lewati ke konten</a>
+<body>
+<a href="#main" class="skip">Lewati ke konten</a>
+<div class="app">
 
-<header class="bg-deep text-[color:var(--on-deep)] sticky top-0 z-30">
-  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-    <div class="font-bold text-lg tracking-tight">Shipping Ops</div>
-    <nav role="tablist" aria-label="Menu utama" class="tabs flex gap-1 order-3 w-full md:order-none md:w-auto">
-      <button role="tab" id="t-chat" aria-controls="v-chat" aria-selected="true">Chat</button>
-      <button role="tab" id="t-approvals" aria-controls="v-approvals" aria-selected="false" tabindex="-1">Persetujuan <b id="pc" class="pc hidden">0</b></button>
-      <button role="tab" id="t-metrics" aria-controls="v-metrics" aria-selected="false" tabindex="-1">Metrik</button>
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 64 48" width="52" height="40" aria-hidden="true"><path d="M8 30h48l-6 12H15z" fill="#0d6a40"/><rect x="16" y="18" width="10" height="9" rx="1" fill="#13804f"/><rect x="27" y="14" width="10" height="13" rx="1" fill="#3fae78"/><rect x="38" y="19" width="10" height="8" rx="1" fill="#13804f"/><path d="M10 6l14 5-14 5z" fill="#3fae78" opacity=".0"/><path d="M2 44c6-4 10-4 16 0s10 4 16 0 10-4 16 0 10 4 14 0" fill="none" stroke="#7fd0a8" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Shipping Ops<br>Agent</span>
+    </div>
+    <nav class="nav" role="tablist" aria-orientation="vertical" aria-label="Menu utama">
+      <button role="tab" id="t-chat" aria-controls="v-chat" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
+      <button role="tab" id="t-approvals" aria-controls="v-approvals" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Persetujuan <b id="pc" class="badge hidden">0</b></button>
+      <button role="tab" id="t-metrics" aria-controls="v-metrics" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Metrik</button>
+      <button role="tab" id="t-sop" aria-controls="v-sop" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Dokumentasi SOP</button>
+      <button role="tab" id="t-settings" aria-controls="v-settings" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Pengaturan</button>
     </nav>
-    <div class="ml-auto flex items-center gap-2 text-sm">
-      <label class="sr-only" for="customer">Masuk sebagai pelanggan</label>
-      <select id="customer" class="hin"><option>C001</option><option>C002</option><option>C003</option></select>
-      <label class="sr-only" for="opkey">Kunci operator</label>
-      <input id="opkey" type="password" placeholder="Kunci operator" autocomplete="off" class="hin w-36">
-      <span id="dot" class="dot" role="img" aria-label="Status API"></span><span id="conn" class="hidden lg:inline font-medium">…</span>
+    <div class="side-foot">
+      <div id="simbadge" class="sim hidden"><b>Mode Simulasi</b><small>Data hanya untuk demo</small></div>
+      <div class="me-card"><span class="av" id="meav" aria-hidden="true">C</span><div><b id="meid">C001</b><small id="mename">PT Maju Bersama Sejahtera</small></div></div>
     </div>
-  </div>
-</header>
+  </aside>
 
-<main id="main" class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 flex flex-col min-h-0">
-  <section id="v-chat" role="tabpanel" aria-labelledby="t-chat" class="flex flex-col flex-1 min-h-0">
-    <div id="hint" class="hidden mb-4 p-3 rounded-xl bg-signal/20 border border-signal/60 text-sm items-center gap-3">
-      <span class="flex-1">Tombol berbingkai kuning mengirim simulasi serangan. Lihat jalur pemeriksaan di bawah jawabannya.</span>
-      <button id="hintx" class="underline shrink-0">Tutup petunjuk</button>
-    </div>
-    <div id="log" class="flex-1 overflow-y-auto flex flex-col gap-5 pb-4 min-h-[48vh]" aria-busy="false"></div>
-    <div id="chips" class="flex flex-wrap gap-2 mb-3"></div>
-    <form id="form" class="flex gap-2 items-end bg-card border border-line rounded-2xl p-2 focus-within:border-lagoon">
-      <label for="input" class="sr-only">Pesan</label>
-      <textarea id="input" rows="1" placeholder="Tanya kontainer, jadwal, tarif, atau dokumen" class="flex-1 bg-transparent resize-none max-h-36 p-2 outline-none"></textarea>
-      <button id="send" class="btn" type="submit">Kirim pesan</button>
-    </form>
-  </section>
+  <main id="main">
 
-  <section id="v-approvals" role="tabpanel" aria-labelledby="t-approvals" class="hidden flex-col flex-1">
-    <div class="flex items-end gap-3 mb-4"><div class="flex-1"><h1 class="text-3xl font-bold tracking-tight">Permintaan menunggu</h1>
-      <p class="text-mute">Agent hanya meminta. Aksi baru berjalan setelah kamu menyetujuinya.</p></div>
-      <span class="text-xs text-mute" id="a-time"></span><button class="btn ghost" data-reload="approvals">Muat ulang</button></div>
-    <div id="approvals" class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(300px,1fr))] content-start" aria-busy="false"></div>
-  </section>
+    <!-- CHAT -->
+    <section id="v-chat" class="view on" role="tabpanel" aria-labelledby="t-chat">
+      <header class="top">
+        <div><h1>Chat dengan Shipping Ops Agent</h1><p>Tanyakan seputar pengiriman, tarif, atau SOP perusahaan kami.</p></div>
+        <div class="top-r">
+          <span class="pill"><span id="dot" class="dot" role="img" aria-label="Status API"></span><span id="conn">…</span></span>
+          <label class="sel"><span class="sr">Pilih pelanggan</span>
+            <select id="customer">
+              <option value="C001">C001 · PT Maju Bersama Sejahtera</option>
+              <option value="C002">C002 · CV Sinar Timur Abadi</option>
+              <option value="C003">C003 · PT Nusa Pangan Lestari</option>
+              <option value="C004">C004 · PT Karya Logam Mandiri</option>
+              <option value="C005">C005 · CV Tirta Samudra</option>
+            </select></label>
+        </div>
+      </header>
+      <div id="log" class="log" aria-busy="false"></div>
+      <div id="chips" class="chips"></div>
+      <form id="form" class="composer">
+        <label for="input" class="sr">Pesan</label>
+        <textarea id="input" rows="1" placeholder="Tulis pesan Anda..."></textarea>
+        <button id="send" class="send" type="submit" aria-label="Kirim pesan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+      </form>
+    </section>
 
-  <section id="v-metrics" role="tabpanel" aria-labelledby="t-metrics" class="hidden flex-col flex-1">
-    <div class="flex items-end gap-3 mb-4"><div class="flex-1"><h1 class="text-3xl font-bold tracking-tight">Metrik sistem</h1>
-      <p class="text-mute">Dihitung dari log permintaan, panggilan LLM, dan guardrail.</p></div>
-      <span class="text-xs text-mute" id="m-time"></span><button class="btn ghost" data-reload="metrics">Muat ulang</button></div>
-    <div id="metrics" aria-busy="false"></div>
-  </section>
-</main>
+    <!-- PERSETUJUAN -->
+    <section id="v-approvals" class="view" role="tabpanel" aria-labelledby="t-approvals" hidden>
+      <header class="top"><div><h1>Persetujuan Aksi Berisiko</h1><p>Tinjau dan setujui permintaan perubahan dari agen AI.</p></div>
+        <div class="top-r"><span class="muted small" id="a-time"></span><button class="btn ghost" data-reload="approvals">Muat ulang</button></div></header>
+      <div id="approvals" aria-busy="false"></div>
+    </section>
 
-<div id="live" class="sr-only" aria-live="polite"></div>
-<div id="toasts" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 flex flex-col gap-2 z-50" role="status" aria-live="polite"></div>
+    <!-- METRIK -->
+    <section id="v-metrics" class="view" role="tabpanel" aria-labelledby="t-metrics" hidden>
+      <header class="top"><div><h1>Dashboard Metrik</h1><p>Ringkasan performa dan aktivitas agen AI.</p></div>
+        <div class="top-r"><span class="muted small" id="m-time"></span><button class="btn ghost" data-reload="metrics">Muat ulang</button></div></header>
+      <div id="metrics" aria-busy="false"></div>
+    </section>
+
+    <!-- SOP -->
+    <section id="v-sop" class="view" role="tabpanel" aria-labelledby="t-sop" hidden>
+      <header class="top"><div><h1>Dokumentasi &amp; SOP</h1><p>Akses cepat ke informasi penting perusahaan.</p></div>
+        <div class="top-r"><label class="search"><span class="sr">Cari dokumen</span><input id="sopq" type="search" placeholder="Cari dokumen..."></label></div></header>
+      <div id="sop" class="sopwrap" aria-busy="false"></div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="v-settings" class="view" role="tabpanel" aria-labelledby="t-settings" hidden>
+      <header class="top"><div><h1>Pengaturan</h1><p>Kunci operator dan status koneksi.</p></div></header>
+      <div class="card set">
+        <label for="opkey"><b>Kunci operator</b><small>Khusus staf. Isinya sama dengan OPERATOR_KEY di file .env server. Dipakai untuk menu Persetujuan dan Metrik.</small></label>
+        <input id="opkey" type="password" autocomplete="off" placeholder="Masukkan kunci operator">
+        <dl class="kv"><div><dt>Status API</dt><dd id="s-api">…</dd></div><div><dt>Penyedia model</dt><dd id="mode">…</dd></div><div><dt>Alamat</dt><dd id="s-url"></dd></div></dl>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
 </html>

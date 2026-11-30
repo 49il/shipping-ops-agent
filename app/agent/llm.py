@@ -15,7 +15,9 @@ from app.monitoring.logger import log_event
 
 
 class LLMError(RuntimeError):
-    pass
+    def __init__(self, message: str = "", status: int | None = None):
+        super().__init__(message)
+        self.status = status  # kode HTTP dari provider (mis. 429 = kena batas permintaan), bila ada
 
 
 @dataclass
@@ -65,7 +67,7 @@ class OpenAICompatClient:
         try:
             resp = self._client.chat.completions.create(**kwargs)
         except Exception as exc:
-            raise LLMError(f"{self.name}: {type(exc).__name__}") from exc
+            raise LLMError(f"{self.name}: {type(exc).__name__}", getattr(exc, "status_code", None)) from exc
         msg = resp.choices[0].message
         calls = [ToolCall(id=tc.id or f"call_{i}", name=tc.function.name, arguments=tc.function.arguments or "{}")
                  for i, tc in enumerate(msg.tool_calls or [])]
@@ -212,20 +214,29 @@ class CascadeLLM:
         self.clients = clients
 
     def chat(self, messages: list[dict], tools: list[dict] | None = None) -> LLMResponse:
-        errors: list[str] = []
-        for client in self.clients:
-            t0 = time.perf_counter()
-            try:
-                resp = client.chat(messages, tools)
-            except LLMError as exc:
-                log_event("llm_call", provider=client.name, ok=False,
-                          latency_ms=round((time.perf_counter() - t0) * 1000, 1), error=str(exc))
-                errors.append(str(exc))
+        attempt = 0
+        while True:
+            errors: list[str] = []
+            limited = False
+            for client in self.clients:
+                t0 = time.perf_counter()
+                try:
+                    resp = client.chat(messages, tools)
+                except LLMError as exc:
+                    log_event("llm_call", provider=client.name, ok=False, status=getattr(exc, "status", None),
+                              latency_ms=round((time.perf_counter() - t0) * 1000, 1), error=str(exc))
+                    errors.append(str(exc) + (f" (HTTP {exc.status})" if getattr(exc, "status", None) else ""))
+                    limited = limited or getattr(exc, "status", None) == 429
+                    continue
+                log_event("llm_call", provider=client.name, ok=True, latency_ms=round((time.perf_counter() - t0) * 1000, 1),
+                          tokens_in=resp.tokens_in, tokens_out=resp.tokens_out)
+                return resp
+            # Semua provider gagal. Bila penyebabnya batas permintaan (429) dan retry diaktifkan, tunggu lalu coba lagi.
+            if limited and attempt < config.LLM_RATE_RETRIES:
+                attempt += 1
+                time.sleep(config.LLM_RATE_WAIT * attempt)
                 continue
-            log_event("llm_call", provider=client.name, ok=True, latency_ms=round((time.perf_counter() - t0) * 1000, 1),
-                      tokens_in=resp.tokens_in, tokens_out=resp.tokens_out)
-            return resp
-        raise LLMError("Semua provider gagal: " + ("; ".join(errors) or "tidak ada provider terkonfigurasi"))
+            raise LLMError("Semua provider gagal: " + ("; ".join(errors) or "tidak ada provider terkonfigurasi"))
 
 
 def build_llm() -> CascadeLLM:
