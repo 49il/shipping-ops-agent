@@ -1,3 +1,13 @@
+---
+title: Shipping Ops Agent
+emoji: 🚢
+colorFrom: blue
+colorTo: green
+sdk: gradio
+app_file: app.py
+pinned: false
+---
+
 # Shipping Ops Agent
 
 Agent AI untuk operasional layanan pengiriman kapal (jadwal, tarif, pelacakan kontainer, validasi dokumen, SOP, eskalasi), dibangun dengan fokus pada **keamanan agent**: ketahanan terhadap prompt injection (langsung maupun tidak langsung), kontrol akses antar pelanggan, perlindungan PII, dan persetujuan manusia untuk aksi berisiko.
