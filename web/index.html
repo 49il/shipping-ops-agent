@@ -3,101 +3,329 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shipping Ops Agent</title>
+<title>Shipping Ops Assistant - Copilot Operasional Pelayaran Fiktif</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+/* Styling tambahan untuk modal sitasi, tab peran, dan card metrik */
+.role-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.role-staf { background: #e8f4ed; color: #0d6a40; border: 1px solid #bfe3cf; }
+.role-manajer { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+.role-admin { background: #fdf2f8; color: #9d174d; border: 1px solid #fbcfe8; }
+
+.citation-tag { display: inline-block; background: #e6f4ea; color: #137333; border: 1px solid #ceead6; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; margin: 2px; }
+.citation-tag:hover { background: #ceead6; text-decoration: underline; }
+
+.rating-bar { display: inline-flex; gap: 8px; margin-top: 8px; font-size: 13px; }
+.rating-btn { background: none; border: 1px solid #dadce0; border-radius: 14px; padding: 3px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.rating-btn:hover { background: #f1f3f4; }
+.rating-btn.active { background: #e8f0fe; border-color: #1a73e8; color: #1a73e8; }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-card { background: #fff; width: 90%; max-width: 600px; max-height: 85vh; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: flex; flex-direction: column; overflow: hidden; }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+.modal-body { padding: 20px; overflow-y: auto; font-size: 14px; line-height: 1.6; white-space: pre-wrap; background: #f8fafc; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid #eee; text-align: right; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.kpi-title { font-size: 13px; color: #64748b; font-weight: 500; }
+.kpi-val { font-size: 24px; font-weight: 700; color: #0f172a; margin-top: 4px; }
+
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table th { background: #f8fafc; padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #475569; }
+.data-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+.data-table tr:hover { background: #f8fafc; }
+
+.status-badge { padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.badge-ringan { background: #fef3c7; color: #92400e; }
+.badge-sedang { background: #ffedd5; color: #9a3412; }
+.badge-berat { background: #fee2e2; color: #991b1b; }
+.badge-ontime { background: #dcfce7; color: #166534; }
+</style>
 </head>
 <body>
-<a href="#main" class="skip">Lewati ke konten</a>
 <div class="app">
 
+  <!-- SIDEBAR -->
   <aside class="side">
     <div class="brand">
-      <svg viewBox="0 0 64 48" width="52" height="40" aria-hidden="true"><path d="M8 30h48l-6 12H15z" fill="#0d6a40"/><rect x="16" y="18" width="10" height="9" rx="1" fill="#13804f"/><rect x="27" y="14" width="10" height="13" rx="1" fill="#3fae78"/><rect x="38" y="19" width="10" height="8" rx="1" fill="#13804f"/><path d="M10 6l14 5-14 5z" fill="#3fae78" opacity=".0"/><path d="M2 44c6-4 10-4 16 0s10 4 16 0 10-4 16 0 10 4 14 0" fill="none" stroke="#7fd0a8" stroke-width="2.5" stroke-linecap="round"/></svg>
-      <span>Shipping Ops<br>Agent</span>
+      <svg viewBox="0 0 64 48" width="52" height="40" aria-hidden="true">
+        <path d="M8 30h48l-6 12H15z" fill="#0d6a40"/>
+        <rect x="16" y="18" width="10" height="9" rx="1" fill="#13804f"/>
+        <rect x="27" y="14" width="10" height="13" rx="1" fill="#3fae78"/>
+        <rect x="38" y="19" width="10" height="8" rx="1" fill="#13804f"/>
+        <path d="M2 44c6-4 10-4 16 0s10 4 16 0 10-4 16 0 10 4 14 0" fill="none" stroke="#7fd0a8" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>Shipping Ops<br>Assistant</span>
     </div>
-    <nav class="nav" role="tablist" aria-orientation="vertical" aria-label="Menu utama">
-      <button role="tab" id="t-chat" aria-controls="v-chat" aria-selected="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
-      <button role="tab" id="t-approvals" aria-controls="v-approvals" aria-selected="false" tabindex="-1">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Persetujuan <b id="pc" class="badge hidden">0</b></button>
-      <button role="tab" id="t-metrics" aria-controls="v-metrics" aria-selected="false" tabindex="-1">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Metrik</button>
-      <button role="tab" id="t-sop" aria-controls="v-sop" aria-selected="false" tabindex="-1">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Dokumentasi SOP</button>
-      <button role="tab" id="t-settings" aria-controls="v-settings" aria-selected="false" tabindex="-1">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Pengaturan</button>
+
+    <!-- Navigasi Menu Sesuai Rancangan -->
+    <nav class="nav" role="tablist" aria-orientation="vertical">
+      <button role="tab" id="t-chat" aria-controls="v-chat" class="active" onclick="switchTab('chat')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Tanya Asisten (RAG)
+      </button>
+      <button role="tab" id="t-tools" aria-controls="v-tools" onclick="switchTab('tools')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Agent Operasional
+      </button>
+      <button role="tab" id="t-report" aria-controls="v-report" onclick="switchTab('report')" class="menu-manajer">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Laporan Harian
+      </button>
+      <button role="tab" id="t-docs" aria-controls="v-docs" onclick="switchTab('docs')" class="menu-admin">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Kelola Dokumen
+      </button>
+      <button role="tab" id="t-metrics" aria-controls="v-metrics" onclick="switchTab('metrics')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Dashboard Metrik
+      </button>
     </nav>
+
+    <!-- Pemilih Peran Demo (Simulasi Tanpa Login Nyata) -->
     <div class="side-foot">
-      <div id="simbadge" class="sim hidden"><b>Mode Simulasi</b><small>Data hanya untuk demo</small></div>
-      <div class="me-card"><span class="av" id="meav" aria-hidden="true">C</span><div><b id="meid">C001</b><small id="mename">PT Maju Bersama Sejahtera</small></div></div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; color:#64748b; font-weight:600; display:block; margin-bottom:4px;">GANTI PERAN PENGGUNA:</label>
+        <select id="role-selector" onchange="changeRole(this.value)" style="width:100%; padding:6px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
+          <option value="staf" selected>Staf Operasional / CS</option>
+          <option value="manajer">Manajer Operasi</option>
+          <option value="admin">Admin IT / AI</option>
+        </select>
+        <small style="color:#94a3b8; font-size:11px; display:block; margin-top:3px;">*Pemilih peran simulasi internal</small>
+      </div>
+      <div class="me-card">
+        <span class="av" id="meav" style="background:#0d6a40;" aria-hidden="true">OP</span>
+        <div><b id="me-title">Staf Operasional</b><small id="me-desc">Dispatcher & Customer Service</small></div>
+      </div>
     </div>
   </aside>
 
+  <!-- KONTEN UTAMA -->
   <main id="main">
 
-    <!-- CHAT -->
-    <section id="v-chat" class="view on" role="tabpanel" aria-labelledby="t-chat">
+    <!-- 1. VIEW CHAT ASISTEN (RAG) -->
+    <section id="v-chat" class="view on">
       <header class="top">
-        <div><h1>Chat dengan Shipping Ops Agent</h1><p>Tanyakan seputar pengiriman, tarif, atau SOP perusahaan kami.</p></div>
+        <div>
+          <h1>Shipping Ops Assistant</h1>
+          <p>Asisten RAG dengan sitasi resmi dokumen SOP, Aturan Pelabuhan, dan FAQ Tarif/Klaim.</p>
+        </div>
         <div class="top-r">
-          <span class="pill"><span id="dot" class="dot" role="img" aria-label="Status API"></span><span id="conn">…</span></span>
-          <label class="sel"><span class="sr">Pilih pelanggan</span>
-            <select id="customer">
-              <option value="C001">C001 · PT Maju Bersama Sejahtera</option>
-              <option value="C002">C002 · CV Sinar Timur Abadi</option>
-              <option value="C003">C003 · PT Nusa Pangan Lestari</option>
-              <option value="C004">C004 · PT Karya Logam Mandiri</option>
-              <option value="C005">C005 · CV Tirta Samudra</option>
-            </select></label>
+          <span class="role-badge role-staf" id="top-role-badge">Staf Operasional</span>
         </div>
       </header>
-      <div id="log" class="log" aria-busy="false"></div>
-      <div id="chips" class="chips"></div>
-      <form id="form" class="composer">
-        <label for="input" class="sr">Pesan</label>
-        <textarea id="input" rows="1" placeholder="Tulis pesan Anda..."></textarea>
-        <button id="send" class="send" type="submit" aria-label="Kirim pesan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+
+      <div id="log" class="log" aria-busy="false">
+        <div class="msg sys">
+          <div class="b">Halo! Saya Shipping Ops Assistant. Saya siap menjawab pertanyaan seputar SOP bongkar muat, keterlambatan kapal, aturan pelabuhan, tarif kargo, atau pengecekan jadwal operasional pelayaran.</div>
+        </div>
+      </div>
+
+      <div id="chips" class="chips" style="padding: 8px 16px;">
+        <button class="chip" onclick="quickAsk('kontainer rusak saat bongkar muat harus bagaimana?')">📦 Kontainer Rusak</button>
+        <button class="chip" onclick="quickAsk('berapa free time kontainer impor di pelabuhan?')">⏱️ Free Time Impor</button>
+        <button class="chip" onclick="quickAsk('berapa biaya ubah tujuan setelah booking?')">💰 Biaya Ubah Tujuan</button>
+        <button class="chip" onclick="quickAsk('KM Sinar Pacific 02 terlambat 6 jam, apa tindakannya?')">🚢 Delay SPIL-02 6 Jam</button>
+      </div>
+
+      <form id="chat-form" class="composer" onsubmit="event.preventDefault(); sendChat();">
+        <label for="input" class="sr">Pertanyaan</label>
+        <textarea id="input" rows="1" placeholder="Tanyakan SOP, aturan, klaim, atau jadwal kapal..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendChat();}"></textarea>
+        <button id="send" class="send" type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
       </form>
     </section>
 
-    <!-- PERSETUJUAN -->
-    <section id="v-approvals" class="view" role="tabpanel" aria-labelledby="t-approvals" hidden>
-      <header class="top"><div><h1>Persetujuan Aksi Berisiko</h1><p>Tinjau dan setujui permintaan perubahan dari agen AI.</p></div>
-        <div class="top-r"><span class="muted small" id="a-time"></span><button class="btn ghost" data-reload="approvals">Muat ulang</button></div></header>
-      <div id="approvals" aria-busy="false"></div>
+    <!-- 2. VIEW AGENT OPERASIONAL (TOOL CALLING) -->
+    <section id="v-tools" class="view" style="display:none; padding:24px; overflow-y:auto;">
+      <header class="top" style="margin-bottom:24px;">
+        <div>
+          <h1>AI Agent: Tool Operasional Deterministik</h1>
+          <p>Tiga alat otomasi tugas rutin staf: cek jadwal, hitung klasifikasi keterlambatan, dan draf pesan notifikasi.</p>
+        </div>
+      </header>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
+        <!-- Card Tool 1 & 2: Cek Jadwal & Delay -->
+        <div class="kpi-card">
+          <h3 style="margin-top:0; font-size:16px; color:#0f172a;">🚢 Analisis Jadwal & Keterlambatan</h3>
+          <p style="font-size:13px; color:#64748b;">Perhitungan deterministik Python sesuai SOP-OPS-002 Bagian 1, 2, dan 3.</p>
+          <div style="margin-top:12px;">
+            <label style="font-size:12px; font-weight:600;">Nama atau Kode Kapal:</label>
+            <input type="text" id="tool-vessel" placeholder="Contoh: SPIL-02 atau KM Sinar Pacific 04" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:4px 0 12px 0;">
+            <label style="font-size:12px; font-weight:600;">Durasi Keterlambatan (Jam, Opsional):</label>
+            <input type="number" id="tool-delay" placeholder="Kosongkan jika mengikuti jadwal" min="0" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:4px 0 16px 0;">
+            <div style="display:flex; gap:8px;">
+              <button class="btn" onclick="runToolSchedule()" style="background:#0d6a40; color:#fff; border:none; padding:8px 14px; border-radius:6px; cursor:pointer;">Cek Jadwal</button>
+              <button class="btn" onclick="runToolDelay()" style="background:#1e40af; color:#fff; border:none; padding:8px 14px; border-radius:6px; cursor:pointer;">Hitung Delay & Dampak</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Tool 3: Draf Notifikasi Pelanggan -->
+        <div class="kpi-card">
+          <h3 style="margin-top:0; font-size:16px; color:#0f172a;">✉️ Draf Notifikasi Pelanggan</h3>
+          <p style="font-size:13px; color:#64748b;">Merender template notifikasi resmi dari SOP-OPS-002 Bagian 4 tanpa mengirim otomatis.</p>
+          <div style="margin-top:12px;">
+            <label style="font-size:12px; font-weight:600;">Nama atau Kode Kapal:</label>
+            <input type="text" id="tool-notif-vessel" placeholder="Contoh: KM Sinar Pacific 02" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:4px 0 12px 0;">
+            <label style="font-size:12px; font-weight:600;">Keterlambatan (Jam):</label>
+            <input type="number" id="tool-notif-delay" value="6" min="1" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin:4px 0 16px 0;">
+            <button class="btn" onclick="runToolDraftNotif()" style="background:#0d6a40; color:#fff; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; width:100%;">Buat Draf Notifikasi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hasil Eksekusi Tool -->
+      <div id="tool-result-container" style="margin-top:24px; display:none;">
+        <h3 style="font-size:15px; color:#0f172a;">Hasil Eksekusi Tool:</h3>
+        <pre id="tool-result" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px; overflow-x:auto; font-size:13px; line-height:1.5;"></pre>
+      </div>
     </section>
 
-    <!-- METRIK -->
-    <section id="v-metrics" class="view" role="tabpanel" aria-labelledby="t-metrics" hidden>
-      <header class="top"><div><h1>Dashboard Metrik</h1><p>Ringkasan performa dan aktivitas agen AI.</p></div>
-        <div class="top-r"><span class="muted small" id="m-time"></span><button class="btn ghost" data-reload="metrics">Muat ulang</button></div></header>
-      <div id="metrics" aria-busy="false"></div>
+    <!-- 3. VIEW LAPORAN HARIAN (MANAJER) -->
+    <section id="v-report" class="view" style="display:none; padding:24px; overflow-y:auto;">
+      <header class="top" style="margin-bottom:24px;">
+        <div>
+          <h1>Laporan Harian Operasional</h1>
+          <p>Kompilasi otomatis posisi armada dan analitik keterlambatan untuk Manajer Operasi.</p>
+        </div>
+        <div class="top-r">
+          <button class="btn" onclick="loadDailyReport()" style="background:#0d6a40; color:#fff; border:none; padding:8px 14px; border-radius:6px; cursor:pointer;">Segarkan Laporan</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid" id="report-kpi">
+        <div class="kpi-card"><div class="kpi-title">Total Kapal Terjadwal</div><div class="kpi-val" id="rep-total">8</div></div>
+        <div class="kpi-card"><div class="kpi-title">Status Berlayar</div><div class="kpi-val" id="rep-berlayar" style="color:#0284c7;">-</div></div>
+        <div class="kpi-card"><div class="kpi-title">Status Sandar</div><div class="kpi-val" id="rep-sandar" style="color:#16a34a;">-</div></div>
+        <div class="kpi-card"><div class="kpi-title">Kapal Terlambat</div><div class="kpi-val" id="rep-delay" style="color:#dc2626;">-</div></div>
+      </div>
+
+      <div class="kpi-card" style="margin-bottom:20px;">
+        <h3 style="margin-top:0; font-size:15px; color:#0f172a;">📊 Topik Pertanyaan Staf Terbanyak</h3>
+        <div id="rep-topik-list" style="font-size:13px; line-height:1.8; color:#334155;">
+          Memuat data...
+        </div>
+      </div>
+
+      <h3 style="font-size:15px; color:#0f172a; margin-bottom:12px;">Daftar Kapal Mengalami Keterlambatan</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Kode Kapal</th>
+              <th>Nama Kapal</th>
+              <th>Rute</th>
+              <th>Keterlambatan</th>
+              <th>Klasifikasi SOP</th>
+              <th>Estimasi Tiba (ETA)</th>
+            </tr>
+          </thead>
+          <tbody id="report-table-body">
+            <tr><td colspan="6" style="text-align:center;">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <!-- SOP -->
-    <section id="v-sop" class="view" role="tabpanel" aria-labelledby="t-sop" hidden>
-      <header class="top"><div><h1>Dokumentasi &amp; SOP</h1><p>Akses cepat ke informasi penting perusahaan.</p></div>
-        <div class="top-r"><label class="search"><span class="sr">Cari dokumen</span><input id="sopq" type="search" placeholder="Cari dokumen..."></label></div></header>
-      <div id="sop" class="sopwrap" aria-busy="false"></div>
+    <!-- 4. VIEW KELOLA DOKUMEN (ADMIN) -->
+    <section id="v-docs" class="view" style="display:none; padding:24px; overflow-y:auto;">
+      <header class="top" style="margin-bottom:24px;">
+        <div>
+          <h1>Kelola Basis Pengetahuan (Dokumen SOP & Aturan)</h1>
+          <p>Unggah atau hapus file pengetahuan RAG (.md / .txt). Dilengkapi scanner keamanan otomatis.</p>
+        </div>
+      </header>
+
+      <!-- Upload Form -->
+      <div class="kpi-card" style="margin-bottom:24px;">
+        <h3 style="margin-top:0; font-size:15px;">Unggah Dokumen Baru</h3>
+        <p style="font-size:13px; color:#64748b;">Maksimal 2MB per file (.md / .txt). Sistem otomatis menolak file jika memuat perintah injeksi berbahaya.</p>
+        <div style="display:flex; gap:12px; margin-top:12px; align-items:center;">
+          <input type="file" id="doc-upload-file" accept=".md,.txt" style="font-size:13px;">
+          <button class="btn" onclick="uploadDocument()" style="background:#0d6a40; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer;">Unggah & Indeks</button>
+        </div>
+        <div id="upload-status" style="margin-top:8px; font-size:13px;"></div>
+      </div>
+
+      <h3 style="font-size:15px; color:#0f172a; margin-bottom:12px;">Daftar Dokumen Aktif di Sistem</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nama File</th>
+              <th>Ukuran</th>
+              <th>Terakhir Diubah</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="docs-table-body">
+            <tr><td colspan="4" style="text-align:center;">Memuat daftar dokumen...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <!-- PENGATURAN -->
-    <section id="v-settings" class="view" role="tabpanel" aria-labelledby="t-settings" hidden>
-      <header class="top"><div><h1>Pengaturan</h1><p>Kunci operator dan status koneksi.</p></div></header>
-      <div class="card set">
-        <label for="opkey"><b>Kunci operator</b><small>Khusus staf. Isinya sama dengan OPERATOR_KEY di file .env server. Dipakai untuk menu Persetujuan dan Metrik.</small></label>
-        <input id="opkey" type="password" autocomplete="off" placeholder="Masukkan kunci operator">
-        <dl class="kv"><div><dt>Status API</dt><dd id="s-api">…</dd></div><div><dt>Penyedia model</dt><dd id="mode">…</dd></div><div><dt>Alamat</dt><dd id="s-url"></dd></div></dl>
+    <!-- 5. VIEW DASHBOARD METRIK & MONITORING -->
+    <section id="v-metrics" class="view" style="display:none; padding:24px; overflow-y:auto;">
+      <header class="top" style="margin-bottom:24px;">
+        <div>
+          <h1>Dashboard Monitoring & Kualitas AI</h1>
+          <p>Metrik performa respons, konsumsi token, efektivitas guardrail keamanan, dan kepuasan staf.</p>
+        </div>
+        <div class="top-r">
+          <button class="btn" onclick="loadMetrics()" style="background:#0d6a40; color:#fff; border:none; padding:8px 14px; border-radius:6px; cursor:pointer;">Muat Ulang</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-title">Total Permintaan Chat</div><div class="kpi-val" id="met-requests">-</div></div>
+        <div class="kpi-card"><div class="kpi-title">P95 Latency LLM</div><div class="kpi-val" id="met-p95">- ms</div></div>
+        <div class="kpi-card"><div class="kpi-title">Injeksi Diblokir</div><div class="kpi-val" id="met-injeksi" style="color:#dc2626;">-</div></div>
+        <div class="kpi-card"><div class="kpi-title">Kepuasan Staf (Rating)</div><div class="kpi-val" id="met-rating" style="color:#16a34a;">-</div></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
+        <div class="kpi-card">
+          <h3 style="margin-top:0; font-size:15px;">Konsumsi Token LLM</h3>
+          <div style="font-size:14px; line-height:2;">
+            <div>Tokens Input: <b id="met-token-in">-</b></div>
+            <div>Tokens Output: <b id="met-token-out">-</b></div>
+            <div>Panggilan LLM Sukses: <b id="met-llm-calls">-</b></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <h3 style="margin-top:0; font-size:15px;">Distribusi Status Guardrail</h3>
+          <div id="met-guardrail-list" style="font-size:13px; line-height:1.8; color:#334155;">
+            Memuat data...
+          </div>
+        </div>
       </div>
     </section>
 
   </main>
 </div>
-<div id="live" class="sr" aria-live="polite"></div>
-<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+
+<!-- MODAL POPUP PREVIEW SITASI DOKUMEN -->
+<div id="citation-modal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) closeCitationModal();">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modal-title" style="margin:0; font-size:16px; color:#0d6a40;">Sitasi Dokumen</h3>
+      <button onclick="closeCitationModal()" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
+    </div>
+    <div id="modal-content" class="modal-body">Memuat referensi dokumen...</div>
+    <div class="modal-footer">
+      <button onclick="closeCitationModal()" style="background:#e2e8f0; border:none; padding:6px 14px; border-radius:6px; cursor:pointer;">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
 </body>
 </html>

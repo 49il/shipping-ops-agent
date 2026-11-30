@@ -1,0 +1,9 @@
+kode_kapal,nama_kapal,rute,pelabuhan_asal,pelabuhan_tujuan,etd,eta,status,keterlambatan_jam,kapasitas_teu,muatan_teu
+SPIL-01,KM Sinar Pacific 01,Jakarta-Surabaya,Tanjung Priok,Tanjung Perak,2026-12-01 08:00,2026-12-02 20:00,Berlayar,0,500,430
+SPIL-02,KM Sinar Pacific 02,Surabaya-Makassar,Tanjung Perak,Soekarno-Hatta,2026-12-01 14:00,2026-12-03 10:00,Terlambat,6,450,410
+SPIL-03,KM Sinar Pacific 03,Jakarta-Batam,Tanjung Priok,Batu Ampar,2026-12-02 06:00,2026-12-03 18:00,Sandar,0,380,300
+SPIL-04,KM Sinar Pacific 04,Surabaya-Banjarmasin,Tanjung Perak,Trisakti,2026-12-02 10:00,2026-12-03 16:00,Terlambat,3,300,280
+SPIL-05,KM Sinar Pacific 05,Jakarta-Medan,Tanjung Priok,Belawan,2026-12-03 09:00,2026-12-05 12:00,Dijadwalkan,0,550,0
+SPIL-06,KM Sinar Pacific 06,Makassar-Surabaya,Soekarno-Hatta,Tanjung Perak,2026-12-04 07:00,2026-12-05 22:00,Dijadwalkan,0,450,0
+SPIL-07,KM Sinar Pacific 07,Surabaya-Jakarta,Tanjung Perak,Tanjung Priok,2026-12-04 15:00,2026-12-06 03:00,Dijadwalkan,0,500,0
+SPIL-08,KM Sinar Pacific 08,Jakarta-Pontianak,Tanjung Priok,Dwikora,2026-12-05 11:00,2026-12-06 19:00,Dijadwalkan,0,320,0

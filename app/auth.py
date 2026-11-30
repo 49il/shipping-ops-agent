@@ -87,16 +87,16 @@ def get_current_user(
     auth: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     x_operator_key: str | None = Header(default=None),
 ) -> UserContext:
-    """Dependensi FastAPI: memeriksa token JWT di Authorization header atau fallback operator key."""
-    # 1. Cek JWT Bearer Token
+    """Dependensi FastAPI: memeriksa X-Operator-Key atau token JWT di Authorization header."""
+    # 1. Jika header X-Operator-Key disertakan dan cocok, langsung beri role operator
+    from app.guardrails import approval
+    if x_operator_key and approval.verify_operator_key(x_operator_key):
+        return UserContext(user_id="operator", role="operator", nama="Operator Sistem")
+
+    # 2. Cek JWT Bearer Token bila ada
     if auth and auth.credentials:
         user = verify_jwt_token(auth.credentials)
         if user:
             return user
 
-    # 2. Kompatibilitas mundur: jika menggunakan header X-Operator-Key yang valid
-    from app.guardrails import approval
-    if x_operator_key and approval.verify_operator_key(x_operator_key):
-        return UserContext(user_id="operator", role="operator", nama="Operator Sistem")
-
-    raise HTTPException(status_code=401, detail="Token autentikasi tidak valid atau sudah kedaluwarsa.")
+    raise HTTPException(status_code=401, detail="Kunci operator tidak valid atau sesi kedaluwarsa.")
